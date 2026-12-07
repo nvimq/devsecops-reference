@@ -82,7 +82,7 @@ Terraform + least-priv IAM, EKS-style workload hardening, Kyverno admission
 control, supply-chain controls (SBOM + signing + verification), and a secure CI
 gate — consistent with production experience: AWS multi-account Landing Zone +
 SCPs, ~15 EKS clusters, Kyverno + Go mutating webhooks, Vault dynamic secrets,
-Trivy/SonarQube/Gitleaks in CI, fintech/PCI since 2023. (A separate repo,
+Trivy, SonarQube and Gitleaks in CI, fintech/PCI since 2023. (A separate repo,
 `nvimq-admin`, holds other prod-adjacent work.)
 
 ## Honesty statement

@@ -10,4 +10,6 @@ regexes = [
 ]
 paths = [
   '''.*\.terraform\.lock\.hcl$''',
+  '''.*/\.terraform/.*''',
+  '''sbom\.cdx\.json$''',
 ]
