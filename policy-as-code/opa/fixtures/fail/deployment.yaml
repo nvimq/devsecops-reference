@@ -1,0 +1,26 @@
+# Deliberately insecure Deployment. Every documented control should fire.
+# Used as a negative fixture for `conftest test` (expected to FAIL).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: insecure-api
+  labels:
+    team: random
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: insecure-api
+  template:
+    metadata:
+      labels:
+        app: insecure-api
+    spec:
+      containers:
+        - name: api
+          image: nginx:latest
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false

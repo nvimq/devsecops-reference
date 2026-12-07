@@ -1,0 +1,39 @@
+# Kyverno image-verification policy (keyless cosign).
+# Kept separate because it performs LIVE signature verification against the
+# Rekor transparency log and therefore needs a real signed image + network.
+# It is NOT part of the offline `make test` (documented in ../README.md); it is
+# the production control that the static OPA @sha256 check only approximates.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: verify-signed-images
+  annotations:
+    policies.kyverno.io/title: Verify cosign image signatures
+    policies.kyverno.io/category: Supply Chain
+    policies.kyverno.io/severity: high
+    # This is the REAL signature-verification control. The OPA counterpart can
+    # only check for a @sha256 digest statically; Kyverno performs keyless
+    # cosign verification at admission against the Rekor transparency log.
+spec:
+  validationFailureAction: Enforce
+  background: false
+  webhookTimeoutSeconds: 30
+  rules:
+    - name: verify-registry-signatures
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+      verifyImages:
+        - imageReferences:
+            - "registry.example.com/*"
+          failureAction: Enforce
+          attestors:
+            - count: 1
+              entries:
+                - keyless:
+                    subject: "https://github.com/nvimq/*"
+                    issuer: "https://token.actions.githubusercontent.com"
+                    rekor:
+                      url: "https://rekor.sigstore.dev"
+

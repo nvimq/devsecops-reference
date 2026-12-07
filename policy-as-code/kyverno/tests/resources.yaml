@@ -1,0 +1,50 @@
+# Pod resources used by `kyverno test`. Pods avoid autogen rule-name mapping,
+# keeping the declared results stable.
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: good-pod
+  labels:
+    app.kubernetes.io/name: payments-api
+    app.kubernetes.io/part-of: wallet
+    owner: payments-team
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+  containers:
+    - name: api
+      image: registry.example.com/payments-api@sha256:abc123def4567890abc123def4567890abc123def4567890abc123def4567890
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+      resources:
+        requests:
+          cpu: 100m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 256Mi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod
+  labels:
+    team: random
+spec:
+  containers:
+    - name: api
+      image: nginx:latest
+      securityContext:
+        privileged: true
+        runAsUser: 0
+        allowPrivilegeEscalation: true
+        readOnlyRootFilesystem: false
