@@ -1,0 +1,35 @@
+# Local Semgrep ruleset — deterministic, no registry/network required.
+# In CI the reference pipeline also runs the managed `p/ci` + `p/secrets` packs;
+# these local rules guarantee a meaningful SAST gate offline.
+rules:
+  - id: aws-access-key-id-literal
+    message: Hardcoded AWS Access Key ID detected.
+    severity: ERROR
+    languages: [generic]
+    patterns:
+      - pattern-regex: "AKIA[0-9A-Z]{16}"
+    paths:
+      exclude:
+        - "**/*.md"
+        - "ci/semgrep.yml"
+
+  - id: terraform-ingress-world
+    message: Security group ingress open to 0.0.0.0/0 (world).
+    severity: WARNING
+    languages: [generic]
+    patterns:
+      - pattern-regex: 'cidr_blocks\s*=\s*\[\s*"0\.0\.0\.0/0"'
+    paths:
+      include:
+        - "iac/terraform/modules/**"
+        - "iac/terraform/secure/**"
+
+  - id: k8s-privileged-container
+    message: Kubernetes container runs privileged.
+    severity: ERROR
+    languages: [generic]
+    patterns:
+      - pattern-regex: 'privileged:\s*true'
+    paths:
+      include:
+        - "k8s/**"

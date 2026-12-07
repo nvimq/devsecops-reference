@@ -1,0 +1,103 @@
+name: devsecops-ci
+
+# One efficient workflow: runs on push/PR, cancels superseded runs to save
+# Actions minutes. No matrix, single job, pinned tool installs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      OPA_VERSION: "0.70.0"
+      CONFTEST_VERSION: "0.56.0"
+      TFSEC_VERSION: "1.28.14"
+      KUBECONFORM_VERSION: "0.6.7"
+      KUBE_SCORE_VERSION: "1.20.0"
+      KYVERNO_VERSION: "1.13.4"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+          terraform_wrapper: false
+
+      - name: Setup Python (checkov, semgrep)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install security CLIs
+        run: |
+          set -euo pipefail
+          BIN=/usr/local/bin
+          dl() { curl -fsSL "$1"; }
+
+          # OPA
+          sudo curl -fsSL -o $BIN/opa \
+            "https://openpolicyagent.org/downloads/v${OPA_VERSION}/opa_linux_amd64_static"
+          sudo chmod +x $BIN/opa
+
+          # conftest
+          dl "https://github.com/open-policy-agent/conftest/releases/download/v${CONFTEST_VERSION}/conftest_${CONFTEST_VERSION}_Linux_x86_64.tar.gz" \
+            | sudo tar -xz -C $BIN conftest
+
+          # tfsec
+          sudo curl -fsSL -o $BIN/tfsec \
+            "https://github.com/aquasecurity/tfsec/releases/download/v${TFSEC_VERSION}/tfsec-linux-amd64"
+          sudo chmod +x $BIN/tfsec
+
+          # kubeconform
+          dl "https://github.com/yannh/kubeconform/releases/download/v${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | sudo tar -xz -C $BIN kubeconform
+
+          # kube-score
+          dl "https://github.com/zegl/kube-score/releases/download/v${KUBE_SCORE_VERSION}/kube-score_${KUBE_SCORE_VERSION}_linux_amd64.tar.gz" \
+            | sudo tar -xz -C $BIN kube-score
+
+          # kyverno CLI
+          dl "https://github.com/kyverno/kyverno/releases/download/v${KYVERNO_VERSION}/kyverno-cli_v${KYVERNO_VERSION}_linux_x86_64.tar.gz" \
+            | sudo tar -xz -C $BIN kyverno
+
+          # trivy
+          curl -fsSL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh \
+            | sudo sh -s -- -b $BIN
+
+          # gitleaks
+          dl "https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz" \
+            | sudo tar -xz -C $BIN gitleaks
+
+          # python tools
+          pip install --quiet checkov==3.2.300 semgrep==1.176.0
+
+      - name: Lint (fmt + secrets + SAST)
+        run: make lint
+
+      - name: Test (policy + IaC + k8s + mesh)
+        run: make test
+        # istio target auto-falls back to kubeconform when istioctl is absent.
+
+      - name: Generate SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          output-file: sbom.cdx.json
+
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
+          if-no-files-found: warn
