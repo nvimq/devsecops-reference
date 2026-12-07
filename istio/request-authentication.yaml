@@ -1,0 +1,21 @@
+# Require a valid JWT (from the fintech IdP) on requests to payments-api.
+# RequestAuthentication only *validates* a presented token; it does NOT reject
+# requests without one — the companion AuthorizationPolicy enforces presence.
+apiVersion: security.istio.io/v1
+kind: RequestAuthentication
+metadata:
+  name: payments-api-jwt
+  namespace: wallet
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payments-api
+  jwtRules:
+    - issuer: "https://idp.example.com/"
+      jwksUri: "https://idp.example.com/.well-known/jwks.json"
+      audiences:
+        - "payments-api"
+      forwardOriginalToken: true
+      fromHeaders:
+        - name: Authorization
+          prefix: "Bearer "

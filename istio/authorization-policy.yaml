@@ -1,0 +1,57 @@
+# Deny-by-default: an empty-spec ALLOW policy on the namespace denies everything
+# not explicitly permitted by another ALLOW policy.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: wallet
+spec:
+  {}
+---
+# Explicit allow: the api-gateway workload identity (mTLS SPIFFE principal) may
+# call payments-api on GET/POST, but only with a valid, properly-scoped JWT.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-gateway-to-payments
+  namespace: wallet
+spec:
+  action: ALLOW
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: payments-api
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/api-gateway/sa/api-gateway"
+      to:
+        - operation:
+            methods: ["GET", "POST"]
+            paths: ["/api/v1/*"]
+      when:
+        - key: request.auth.claims[iss]
+          values: ["https://idp.example.com/"]
+        - key: request.auth.claims[aud]
+          values: ["payments-api"]
+---
+# Explicit allow: payments-api's own identity may call the ledger service.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-payments-to-ledger
+  namespace: wallet
+spec:
+  action: ALLOW
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ledger
+  rules:
+    - from:
+        - source:
+            principals:
+              - "cluster.local/ns/wallet/sa/payments-api"
+      to:
+        - operation:
+            methods: ["POST"]
+            paths: ["/ledger/v1/transfer"]

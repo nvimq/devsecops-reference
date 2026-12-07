@@ -1,0 +1,11 @@
+# Enforce mutual TLS everywhere in the mesh namespace.
+# Migration note: start with mode: PERMISSIVE, confirm no plaintext in telemetry,
+# then flip to STRICT (see README). This file is the STRICT end-state.
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: wallet
+spec:
+  mtls:
+    mode: STRICT
