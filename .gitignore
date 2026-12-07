@@ -1,0 +1,18 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
+
+# Scan artifacts
+sbom.cdx.json
+zap-report.html
+*.sarif
+results_*.json
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/

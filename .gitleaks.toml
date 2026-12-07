@@ -1,0 +1,13 @@
+# Gitleaks config — extend the default ruleset, add repo-specific allowlist.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Reference fixtures use fake/placeholder values, not real secrets."
+regexes = [
+  # Fake image digests used in manifests/fixtures.
+  '''sha256:abc123def4567890abc123def4567890abc123def4567890abc123def4567890''',
+]
+paths = [
+  '''.*\.terraform\.lock\.hcl$''',
+]
