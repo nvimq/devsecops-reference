@@ -26,7 +26,7 @@ repos:
           - --args=--minimum-severity HIGH
 
   - repo: https://github.com/bridgecrewio/checkov
-    rev: 3.2.300
+    rev: 3.3.10
     hooks:
       - id: checkov
         args: [--directory, iac/terraform/secure, --compact, --quiet]

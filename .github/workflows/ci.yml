@@ -79,7 +79,7 @@ jobs:
             | sudo tar -xz -C $BIN gitleaks
 
           # python tools
-          pip install --quiet checkov==3.2.300 semgrep==1.176.0
+          pip install --quiet checkov==3.3.10 semgrep==1.176.0
 
       - name: Lint (fmt + secrets + SAST)
         run: make lint
