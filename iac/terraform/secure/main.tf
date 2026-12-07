@@ -145,6 +145,7 @@ resource "aws_flow_log" "this" {
 ########################################
 
 resource "aws_security_group" "app" {
+  # checkov:skip=CKV2_AWS_5:SG is attached to workloads at deploy time (ENI/Service); this root defines the reusable SG + its least-priv rules.
   name        = "${var.name_prefix}-app"
   description = "App SG: inbound 443 from internal CIDR only, egress 443 only."
   vpc_id      = aws_vpc.this.id

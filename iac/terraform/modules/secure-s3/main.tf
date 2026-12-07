@@ -3,6 +3,7 @@
 ########################################
 
 resource "aws_kms_key" "this" {
+  # checkov:skip=CKV2_AWS_64:Default key policy grants the account root full control (AWS default); explicit admin delegation is configured per-environment, not in this reusable module.
   description             = "CMK for ${var.bucket_name}"
   deletion_window_in_days = 30
   enable_key_rotation     = true # tfsec/checkov: rotation required
@@ -19,6 +20,8 @@ resource "aws_kms_alias" "this" {
 ########################################
 
 resource "aws_s3_bucket" "logs" {
+  # checkov:skip=CKV2_AWS_62:Access-log bucket needs no event-notification target.
+  # checkov:skip=CKV_AWS_144:CRR is not required for the access-log bucket.
   bucket = var.log_bucket_name
   tags   = var.tags
 }
@@ -93,6 +96,8 @@ resource "aws_s3_bucket_policy" "logs" {
 ########################################
 
 resource "aws_s3_bucket" "this" {
+  # checkov:skip=CKV2_AWS_62:Event notifications require a downstream SNS/SQS/Lambda target that is application-specific; wire at consumption, not in the module.
+  # checkov:skip=CKV_AWS_144:Cross-region replication is opt-in via var.replica_bucket_arn (needs a destination bucket + role); enabled per-environment.
   bucket = var.bucket_name
   tags   = var.tags
 }
