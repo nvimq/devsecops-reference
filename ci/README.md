@@ -62,10 +62,10 @@ repo. The honest, useful pattern:
 Run it locally against the lab:
 
 ```bash
-# Juice Shop reachable at http://juice.lab.ts.net:3000 over the tailnet
+# JUICE_URL: your Juice Shop lab, e.g. http://juice-shop.<your-tailnet>.ts.net:3000
 docker run --rm -v "$(pwd)/ci:/zap/wrk:rw" \
   ghcr.io/zaproxy/zaproxy:stable \
-  zap-baseline.py -t http://juice.lab.ts.net:3000 \
+  zap-baseline.py -t "$JUICE_URL" \
   -c zap-baseline.conf -r zap-report.html
 ```
 

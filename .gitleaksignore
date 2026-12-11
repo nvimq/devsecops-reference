@@ -1,0 +1,3 @@
+# Known false positive in history: the tool list "Trivy/SonarQube/Gitleaks" in README.md
+# matched generic-api-key. Reworded in 3a0d408; history keeps the old line.
+383b7c1d10b8cf6f7b9acc74fa571178a56bdeaa:README.md:generic-api-key:84
